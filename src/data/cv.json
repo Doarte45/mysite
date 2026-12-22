@@ -2,12 +2,13 @@
   "name": "Andrés Duarte Ornelas",
   "role": "Cybersecurity Professional",
   "tagline": "Cybersecurity professional with a background in network security architecture, vulnerability assessment, and incident response.",
-  "location": "Chihuahua, MX (Open to relocation - Monterrey)",
-  "relocation": "Monterrey",
-  "availability": "Full-time",
+  "location": "Chihuahua, MX (Open to relocation)",
+  "relocation": "Open to relocation",
+  "availability": "Full-time · Entry-level",
   "targetRoles": [
-    "SOC Analyst",
+    "SOC",
     "Network Security",
+    "NOC",
     "IT Support"
   ],
   "contact": [
@@ -27,7 +28,7 @@
       "href": "mailto:andres@doarte.net"
     }
   ],
-  "summary": "Cybersecurity professional fully available for full-time roles. Completed UTSA in-person residency May 2026; currently finishing Tecnológico de Monterrey's cybersecurity master's part-time/online (expected Dec 2026), which does not require full-time student status. Background in network security architecture, vulnerability assessment, and incident response, with hands-on experience in network simulation and fault diagnosis. Seeking SOC Analyst, Network Security, or IT Support roles.",
+  "summary": "Cybersecurity professional fully available for full-time roles. Completed dual degree master's program between Tecnológico de Monterrey and UT San Antonio. Background in network security architecture, vulnerability assessment, and incident response. Master's thesis and prior UTSA research evaluated an AI coding agent diagnosing and fixing network faults over SSH. Seeking entry-level roles in cybersecurity (SOC, network security), network operations (NOC), or IT support.",
   "experience": [
     {
       "role": "Cybersecurity Trainee",
@@ -58,13 +59,57 @@
   ],
   "projects": [
     {
-      "name": "Empirical Characterization of a Commercial Coding Agent for CLI-Based OSPF Fault Diagnosis",
-      "year": "January 2026 – May 2026",
-      "description": "Conducted the first empirical evaluation of a general-purpose coding agent (Claude Code) performing autonomous OSPF fault diagnosis in a traditional, non-SDN CLI environment, addressing a gap in existing LLM network operations research.",
+      "name": "Master's Thesis: “Beyond SDN at Scale: Empirical Characterization of a Commercial Coding Agent for Multi-Vendor, Multi-Protocol Network Fault Diagnosis over Raw SSH”",
+      "institution": "Tecnológico de Monterrey",
+      "year": "September 2026 – December 2026",
+      "description": "Research question: Does the agent's troubleshooting ability hold up in a larger, multi-vendor, multi-protocol network with custom-designed faults?",
       "highlights": [
-        "Designed a 50-session quantitative experiment using a three-router GNS3/VyOS topology modeled after CCNA 11.6.3, with six simultaneously active faults per session and automated pre/post verification via Netmiko snapshots",
-        "Achieved an effective fault resolution rate of ~97% and a perfect-run rate of ~78% at a mean cost of $0.81/session; zero sessions introduced a configuration regression",
-        "Publicly released experimental materials, router configurations, and analysis scripts at github.com/Doarte45/LLMnetopsLab"
+        "Extended prior UTSA research from a 3-router lab to a 19-device enterprise WAN in GNS3 (VyOS, MikroTik RouterOS, Alpine Linux) with multi-area OSPF, dual-ISP eBGP, NAT, and stateful guest-network isolation",
+        "Ran 50 unattended Claude Code sessions: all 600 fault instances were fixed with no regressions, with a median of 6.8 minutes to the last fix and a mean cost of $3.81 per session",
+        "Found that 33 of 50 sessions configured the routing daemon directly or added route filters, and 20 final reports missed or misdescribed a known routing issue; proposed restricted daemon access and independent verification",
+        "Created 12 simultaneous faults across routing, NAT, firewall, and host addressing, and automated fault injection, testing, and scoring in Python/Netmiko with 211 checks per run",
+        "Code, configurations, and results: github.com/Doarte45/LLMnetopsLab/tree/main/v2"
+      ],
+      "stack": [
+        "Claude Code",
+        "GNS3",
+        "VyOS",
+        "MikroTik RouterOS",
+        "Alpine Linux",
+        "Python",
+        "Netmiko"
+      ],
+      "url": "https://github.com/Doarte45/LLMnetopsLab/tree/main/v2",
+      "paperUrl": "https://github.com/Doarte45/LLMnetopsLab/blob/main/v2/paper/LLMnetopsLabV2.pdf",
+      "featured": true,
+      "metrics": [
+        {
+          "value": "600/600",
+          "label": "Faults fixed"
+        },
+        {
+          "value": "0",
+          "label": "Regressions introduced"
+        },
+        {
+          "value": "6.8 min",
+          "label": "Median time to last fix"
+        },
+        {
+          "value": "20/50",
+          "label": "Final reports that missed or misdescribed a known routing issue"
+        }
+      ]
+    },
+    {
+      "name": "Beyond SDN: Empirical Characterization of a Commercial Coding Agent for CLI-Based OSPF Fault Diagnosis",
+      "institution": "Independent Study, University of Texas at San Antonio",
+      "year": "January 2026 – May 2026",
+      "description": "Research question: How well can a general-purpose AI coding agent diagnose and fix multiple OSPF faults on its own, using only SSH access?",
+      "highlights": [
+        "Evaluated Claude Code on autonomous OSPF troubleshooting over SSH in a three-router GNS3/VyOS lab, across 50 sessions with six simultaneous faults each",
+        "Measured an effective fault resolution rate of ~97% at a mean cost of $0.40 per session, with no regressions",
+        "Code, configurations, and paper: github.com/Doarte45/LLMnetopsLab/tree/main/v1"
       ],
       "stack": [
         "Claude Code",
@@ -72,26 +117,8 @@
         "VyOS",
         "Netmiko"
       ],
-      "url": "https://github.com/Doarte45/LLMnetopsLab",
-      "featured": true,
-      "metrics": [
-        {
-          "value": "~97%",
-          "label": "Effective fault resolution rate"
-        },
-        {
-          "value": "~78%",
-          "label": "Perfect-run rate"
-        },
-        {
-          "value": "$0.81",
-          "label": "Mean cost per session"
-        },
-        {
-          "value": "50",
-          "label": "Sessions run"
-        }
-      ]
+      "url": "https://github.com/Doarte45/LLMnetopsLab/tree/main/v1",
+      "paperUrl": "https://github.com/Doarte45/LLMnetopsLab/blob/main/v1/paper/LLMnetopsLabV1.pdf"
     },
     {
       "name": "Cloud as a Service Commercial and Operative Design",
@@ -155,7 +182,7 @@
       "items": [
         "Fortinet",
         "TP-Link",
-        "Mikrotik",
+        "MikroTik (RouterOS)",
         "Cisco",
         "VyOS",
         "GNS3"
@@ -201,12 +228,13 @@
     },
     {
       "degree": "Master's in Cybersecurity – Online, part-time",
-      "institution": "Monterrey Institute of Technology (ITESM)",
-      "period": "September 2024 – Expected: December 2026"
+      "institution": "Tecnológico de Monterrey (ITESM)",
+      "period": "September 2024 – December 2026",
+      "detail": "Thesis: Evaluation of an AI coding agent for multi-vendor network troubleshooting, extending research begun at UTSA"
     },
     {
       "degree": "Bachelor of Science in Electronics Engineering, Specialization in Cybersecurity",
-      "institution": "Monterrey Institute of Technology (ITESM)",
+      "institution": "Tecnológico de Monterrey (ITESM)",
       "period": "August 2020 – June 2024"
     }
   ],
