@@ -60,7 +60,7 @@ const aboutSentences = sentences.filter((t, i) => t !== seekingSentence && !(i =
 
 const escapeHtml = (t: string) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const METRIC = /(~?\d[\d.]*%|\$\d[\d.]*(?:\/session)?|\d+\+?\s(?:hours|hands-on labs)|\d+-session|\bzero sessions\b|\bsix simultaneously active faults\b)/gi;
+const METRIC = /(~?\d[\d.]*%|\$\d[\d.]*(?:\/session)?|\d+\+?\s(?:hours|hands-on labs)|\d+-session|\bno regressions\b|\ball \d+ fault instances\b|\d[\d.]* minutes|\d+ of \d+ sessions|\d+ final reports|\b\d+-device\b)/gi;
 const emph = (t: string) => escapeHtml(t).replace(METRIC, "<strong>$1</strong>");
 
 // Headline numbers for the featured project ("… rate of ~97%", "$0.81/session", "50-session").
@@ -81,10 +81,15 @@ const BULLET_CAP = 3;
 const PROJECT_CAP = 3;
 
 const abbr = (inst: string) => inst.match(/\(([^)]+)\)\s*$/)?.[1] ?? inst;
+const degreeLine = (e: Education) =>
+  `${(e.degree.split(/,|\s+[–-]\s+/)[0] ?? e.degree).replace(/^Master of Science in\s+/i, "M.S. ")} · ${abbr(e.institution)}`;
+// Every master's degree, or just the most recent degree when there is none.
+const masters = cv.education.filter((e) => /^master/i.test(e.degree));
+const degrees = masters.length ? masters : cv.education.slice(0, 1);
 const credentials = [
-  ...cv.education.slice(0, 1).map((e) => ({ k: "DEGREE", v: `${e.degree.split(/,|\s+[–-]\s+/)[0]} · ${abbr(e.institution)}` })),
+  ...(degrees.length ? [{ k: degrees.length > 1 ? "DEGREES" : "DEGREE", v: degrees.map(degreeLine) }] : []),
   ...(cv.certifications.length
-    ? [{ k: "CERTIFIED", v: cv.certifications.map((c) => c.name.replace(/\s*Certification$/i, "")).join(" · ") }]
+    ? [{ k: "CERTIFIED", v: [cv.certifications.map((c) => c.name.replace(/\s*Certification$/i, "")).join(" · ")] }]
     : []),
 ];
 
@@ -123,7 +128,7 @@ const periodParts = (p: string) => p.split(/\s+[–—-]\s+/);
 
 <html lang="en">
   <head>
-    <BaseHead title={`${cv.name} — Cybersecurity Engineer`} description={`${cv.name}, ${cv.role}. ${cv.tagline}`} />
+    <BaseHead title={`${cv.name} — ${cv.role}`} description={`${cv.name}, ${cv.role}. ${cv.tagline}`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -248,9 +253,9 @@ const periodParts = (p: string) => p.split(/\s+[–—-]\s+/);
             <Image
               src={mePhoto}
               alt={`Portrait of ${cv.name}`}
-              widths={[240, 360, 480, 720]}
+              widths={[240, 360, 480, mePhoto.width]}
               sizes="(max-width: 760px) 120px, 280px"
-              width={720}
+              width={mePhoto.width}
               loading="eager"
               fetchpriority="high"
             />
@@ -259,7 +264,7 @@ const periodParts = (p: string) => p.split(/\s+[–—-]\s+/);
 
         <dl class="facts">
           {location && (<div class="fact"><dt>LOCATION_</dt><dd>{location.value}</dd></div>)}
-          {relocation && (<div class="fact"><dt>RELOCATION_</dt><dd>Open to {relocation}</dd></div>)}
+          {relocation && (<div class="fact"><dt>RELOCATION_</dt><dd>{/^open\b/i.test(relocation) ? relocation : `Open to ${relocation}`}</dd></div>)}
           {availability && (<div class="fact"><dt>AVAILABILITY_</dt><dd>{availability}</dd></div>)}
           {languages && (<div class="fact"><dt>LANGUAGES_</dt><dd>{languages.items.join(" · ")}</dd></div>)}
         </dl>
@@ -273,7 +278,7 @@ const periodParts = (p: string) => p.split(/\s+[–—-]\s+/);
           <p class="about__text">{aboutSentences.join(" ")}</p>
         </div>
         <dl class="kv">
-          {credentials.map((c) => (<div class="kv__row"><dt>{c.k}_</dt><dd>{c.v}</dd></div>))}
+          {credentials.map((c) => (<div class="kv__row"><dt>{c.k}_</dt><dd>{c.v.map((line) => <div>{line}</div>)}</dd></div>))}
         </dl>
       </section>
       )}
@@ -326,12 +331,19 @@ const periodParts = (p: string) => p.split(/\s+[–—-]\s+/);
             const cap = featured ? PROJECT_CAP : 2;
             const stats = featured ? projectStats(p) : [];
             const title = p.url ? <a class="proj-link" href={projectHref(p.url)} target="_blank" rel="noopener">{p.name}</a> : p.name;
+            const links = (p.url || p.paperUrl) && (
+              <div class="proj-links">
+                {p.paperUrl && <a class="mono-link" href={projectHref(p.paperUrl)} target="_blank" rel="noopener">READ_PAPER.PDF ↗</a>}
+                {p.url && <a class="mono-link" href={projectHref(p.url)} target="_blank" rel="noopener">{prettyUrl(p.url)} ↗</a>}
+              </div>
+            );
             return (
               <article class:list={["mission", { "mission--featured": featured }]}>
                 <div class="mission__main">
                   {featured && <span class="network-tag">FEATURED_RESEARCH</span>}
                   <span class="year">REF: {p.year}</span>
                   <h3>{title}</h3>
+                  {p.institution && <p class="company"><span class="company__name">{p.institution}</span></p>}
                   <p class="company">{p.stack.join(" / ")}</p>
                   {p.description && <p class="desc">{p.description}</p>}
                   {p.highlights && (
@@ -344,9 +356,7 @@ const periodParts = (p: string) => p.split(/\s+[–—-]\s+/);
                       )}
                     </>
                   )}
-                  {p.url && !featured && (
-                    <a class="mono-link" href={projectHref(p.url)} target="_blank" rel="noopener">{prettyUrl(p.url)} ↗</a>
-                  )}
+                  {!featured && links}
                 </div>
                 {featured && (
                   <aside class="mission__results" aria-label="Results">
@@ -358,7 +368,7 @@ const periodParts = (p: string) => p.split(/\s+[–—-]\s+/);
                         </dl>
                       </>
                     )}
-                    {p.url && <a class="mono-link" href={projectHref(p.url)} target="_blank" rel="noopener">{prettyUrl(p.url)} ↗</a>}
+                    {links}
                   </aside>
                 )}
               </article>
@@ -700,6 +710,7 @@ const periodParts = (p: string) => p.split(/\s+[–—-]\s+/);
         display: inline-block; margin-top: 1rem; font-family: var(--mono); font-size: 0.82rem; color: var(--accent);
         text-decoration: none; border-bottom: 1px solid var(--accent-line); overflow-wrap: anywhere;
       }
+      .v3 .proj-links { display: flex; flex-direction: column; align-items: flex-start; }
       .v3 .mono-link:hover { border-bottom-color: var(--accent); }
 
       /* bracket buttons (original dossier style) */
@@ -870,7 +881,7 @@ const periodParts = (p: string) => p.split(/\s+[–—-]\s+/);
         .v3 .mission--featured .desc { order: 7; }
         .v3 .mission--featured .hl-list { order: 8; }
         .v3 .mission--featured .more { order: 9; }
-        .v3 .mission--featured .mono-link { order: 10; align-self: flex-start; }
+        .v3 .mission--featured .proj-links { order: 10; }
         .v3 .missions { grid-template-columns: 1fr; gap: 3rem; }
         .v3 .footer { padding: 2rem; }
       }

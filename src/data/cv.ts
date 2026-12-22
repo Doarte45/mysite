@@ -20,11 +20,13 @@ export interface Metric {
 
 export interface Project {
   readonly name: string;
+  readonly institution?: string;
   readonly year: string;
   readonly description?: string;
   readonly highlights?: readonly string[];
   readonly stack: readonly string[];
   readonly url?: string;
+  readonly paperUrl?: string;
   readonly featured?: boolean; // extracted by sync-cv; at most one project
   readonly metrics?: readonly Metric[]; // extracted by sync-cv; up to 4 headline numbers
 }
